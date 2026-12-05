@@ -1,0 +1,43 @@
+DVC RESTORE EVIDENCE - nvda-22I-1103
+Date: 2026-12-05
+Purpose: show that both dataset snapshots can be restored from the packaged
+DVC remote (dvc-storage/, committed in this repo) with the local cache deleted.
+
+Snapshots
+- data-v1: 1139 rows, md5 bc5aaa90c8eff06abb56d13009f2a297 (history through cutoff)
+- data-v2: 1259 rows, md5 17eca3c1eff911c0870caa6cc8b5cf2d (full history)
+Tags point at commits 04dafa0 (v1) and 8b26865 (v2).
+
+Procedure (run from repo root, local cache deleted before each pull)
+  git checkout data-v1
+  Remove-Item -Recurse -Force .dvc\cache, data\nvda.csv
+  dvc pull
+  python -c "import pandas as pd; print(len(pd.read_csv('data/nvda.csv')))"
+  git checkout main
+  Remove-Item -Recurse -Force .dvc\cache, data\nvda.csv
+  dvc pull
+  python -c "import pandas as pd; print(len(pd.read_csv('data/nvda.csv')))"
+
+Observed output (condensed)
+  [data-v1]  HEAD is now at 04dafa0 data: fix snapshot v1 (1139 rows, history through cutoff)
+             Fetching
+             A       data\nvda.csv
+             1 file fetched and 1 file added
+             1139
+  [main]     Switched to branch 'main'
+             Fetching
+             A       data\nvda.csv
+             1 file fetched and 1 file added
+             1259
+
+Result: PASS. v1 restores 1139 rows, v2 restores 1259 rows, from the remote only.
+No "missing cache files" warning appeared on either pull.
+
+Earlier failed attempt (kept for traceability)
+  An earlier run of the same test failed with:
+    WARNING: Some of the cache files do not exist neither locally nor on remote.
+    md5: bc5aaa90c8eff06abb56d13009f2a297
+  Cause: "dvc push -A" resolved the relative remote path from older commits against
+  the drive root (C:\dvc-storage), so v1's object never reached the in-repo remote.
+  Fix: copied the v1 object into dvc-storage/ and re-ran the test above.
+  Rule going forward: git checkout <tag>, then dvc pull. Do not use dvc push -A.
