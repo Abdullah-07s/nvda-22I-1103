@@ -109,10 +109,10 @@ def metrics():
 
 @app.on_event("startup")
 def _startup():
+    check_mode_config()
     try:
         load_current_model()
     except Exception:
-        # Stay up but report not-ready via /ready
         logging.exception("model load failed")
 
 
