@@ -1,0 +1,46 @@
+{
+  "C": 0.01,
+  "created_at": "2026-12-05T07:10:04.803637+00:00",
+  "data_git_tag": "data-v2",
+  "data_md5": "17eca3c1eff911c0870caa6cc8b5cf2d",
+  "features": [
+    "ret_1",
+    "ret_2",
+    "ret_3",
+    "ret_5",
+    "ret_mean_5",
+    "ret_mean_10",
+    "ret_std_10",
+    "ret_std_20",
+    "vol_ratio_20",
+    "range_pct",
+    "close_vs_ma20"
+  ],
+  "git": {
+    "commit": "11e353564f084670322b30410c1848570706b757",
+    "dirty": true
+  },
+  "metrics": {
+    "accuracy": 0.5251101321585903,
+    "balanced_accuracy": 0.5021870678272623,
+    "baseline_brier": 0.2518702887909936,
+    "brier": 0.24870416642138113,
+    "log_loss": 0.6906803183019901,
+    "skill": 0.012570448006433144
+  },
+  "model_path": "models/nvda-v2.joblib",
+  "n_train": 1238,
+  "run_id": "09b30893e2544d25b1b26c08f04a156b",
+  "sha256": "cbbf62bdbd5748fe2a40e4e0b45d15514fc4fbef2bdc40fc24ca69151211ed99",
+  "sklearn_version": "1.9.1",
+  "trained_through": "2018-02-07",
+  "validation": {
+    "decision": "OK",
+    "failures": {},
+    "latest_bar_valid": true,
+    "received": 1259,
+    "reordered": false,
+    "valid": 1259
+  },
+  "version": "nvda-v2"
+}
