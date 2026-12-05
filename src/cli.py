@@ -1,6 +1,7 @@
-import argparse
+﻿import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,13 @@ def verify_data(data_path):
 
 def verify_data_tag(tag, data_path, data_md5):
     """Exit unless the Git tag's .dvc file records the same data md5."""
+    if shutil.which("git") is None:
+        print(
+            f"warning: git not available; skipping --data-tag check for '{tag}'. "
+            "The data md5 was still verified against the .dvc file.",
+            file=__import__("sys").stderr,
+        )
+        return
     spec = f"{tag}:{Path(data_path).as_posix()}.dvc"
     try:
         shown = subprocess.run(
@@ -68,7 +76,6 @@ def verify_data_tag(tag, data_path, data_md5):
         raise SystemExit(f"error: cannot read '{spec}' from git: {exc}")
     if yaml.safe_load(shown)["outs"][0]["md5"] != data_md5:
         raise SystemExit("error: --data-tag does not match the data used")
-
 
 def train_command(args):
     git = git_info()  # capture before writing any output

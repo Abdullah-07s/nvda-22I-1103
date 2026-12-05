@@ -19,6 +19,8 @@ services:
       EVIDENCE_PATH: /evidence
       MODEL_DIR: /app/models
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      GIT_COMMIT: ${GIT_COMMIT:-}
+      GIT_DIRTY: ${GIT_DIRTY:-}
     volumes:
       - ./data:/data:ro
       - evidence:/evidence
