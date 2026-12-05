@@ -28,7 +28,10 @@ def git_info():
 
     try:
         commit = run("rev-parse", "HEAD")
-        dirty = bool(run("status", "--porcelain"))
+        dirty = bool(run(
+            "status", "--porcelain", "--untracked-files=no",
+            "--", ".", ":(exclude)data/nvda.csv.dvc",
+        ))
     except (OSError, subprocess.SubprocessError):
         return {"commit": None, "dirty": None}
     return {"commit": commit, "dirty": dirty}
