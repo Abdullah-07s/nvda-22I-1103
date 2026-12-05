@@ -1,0 +1,30 @@
+services:
+  api:
+    build: .
+    image: nvda-22i-1103:local
+    ports:
+      - "${API_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ROLL_NO: ${ROLL_NO:-22I-1103}
+      DATA_MODE: ${DATA_MODE:-offline}
+      DATASET_PATH: ${DATASET_PATH:-/data/nvda.csv}
+      MARKET_API_URL: ${MARKET_API_URL:-}
+      MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
+      SESSION_ID: ${SESSION_ID:-}
+      POLL_SECONDS: ${POLL_SECONDS:-5}
+      BARS_LIMIT: ${BARS_LIMIT:-750}
+      EVIDENCE_PATH: /evidence
+      MODEL_DIR: /app/models
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+    volumes:
+      - ./data:/data:ro
+      - evidence:/evidence
+      - model_state:/app/models
+    restart: unless-stopped
+
+volumes:
+  evidence:
+  model_state:

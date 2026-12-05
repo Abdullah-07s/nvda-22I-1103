@@ -1,1 +1,2 @@
 dvc-storage/** -text
+Makefile text eol=lf

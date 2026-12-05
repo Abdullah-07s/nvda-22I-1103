@@ -68,7 +68,14 @@ def _sha256_of(path: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
+def check_mode_config():
+    if os.getenv("DATA_MODE", "offline") == "replay":
+        missing = [k for k in ("MARKET_API_URL", "MARKET_API_TOKEN", "SESSION_ID")
+                   if not os.getenv(k)]
+        if missing:
+            raise RuntimeError(f"DATA_MODE=replay requires: {', '.join(missing)}")
 
+        
 def load_current_model():
     """Read the current-model pointer, verify the artifact's sha256, then joblib.load."""
     pointer = json.loads(CURRENT_POINTER.read_text())

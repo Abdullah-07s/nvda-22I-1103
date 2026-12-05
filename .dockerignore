@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.env
+__pycache__
+.pytest_cache
+mlruns
+mlflow.db
+nvda_full.csv
+dvc-storage
+data
+evidence
+*.md
