@@ -102,8 +102,8 @@ class Central:
         except ValueError:
             body = None
         ok = r.status_code in (200, 201)
-        return r.status_code, body, None if ok else (r.text[:300] or f"HTTP {r.status_code}"), \
-            r.headers.get("Retry-After")
+        return (r.status_code, body, None if ok else (r.text[:300] or f"HTTP {r.status_code}"),
+                r.headers.get("Retry-After"))
 
 
 def _transient(status):
@@ -167,7 +167,8 @@ def submit_prediction(central, rec_path, deadline_utc, on_failure=None):
 
 
 def log_event(central, *, event_id, action, outcome, model_version=None, details=None):
-    """Local trace always. Central evidence is queued, so it never delays a prediction."""
+    """Local trace always. Central evidence is queued, so it never delays a prediction.
+    Returns the central evidence_id (None in offline mode)."""
     details = details or {}
     roll_no = os.getenv("ROLL_NO", "")
     session_id = central.session_id if central else (os.getenv("SESSION_ID") or None)
@@ -177,7 +178,7 @@ def log_event(central, *, event_id, action, outcome, model_version=None, details
         "model_version": model_version, "details": details,
     })
     if central is None:                 # offline mode: never call central
-        return
+        return None
     evidence_id = f"{event_id or 'session'}-{action.lower()}-{uuid.uuid4().hex[:10]}"
     env = {
         "schema_version": "1.0", "roll_no": roll_no, "session_id": session_id,
@@ -187,6 +188,7 @@ def log_event(central, *, event_id, action, outcome, model_version=None, details
     }
     write_json_atomic(ev() / "outbox" / f"{evidence_id}.json", env)
     _outbox.put(evidence_id)
+    return evidence_id
 
 
 def evidence_worker(central, stop, on_receipt=None):
