@@ -4,6 +4,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score, balanced_accuracy_score, brier_score_loss, log_loss,
 )
+from src.features import build_dataset, build_features
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -67,7 +68,7 @@ def evaluate(model_factory, X, y):
 
     y_true = np.asarray(y_true, dtype=int)
     probs = np.asarray(probs, dtype=float)
-    preds = (probs >= 0.5).astype(int)
+    preds = (probs > 0.5).astype(int)
 
     brier = float(brier_score_loss(y_true, probs))
     baseline_brier = float(brier_score_loss(y_true, base_probs))
